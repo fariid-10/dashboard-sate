@@ -193,7 +193,7 @@
         @endif
     </section>
 
-    {{-- Native <dialog> Modal: Input Stok Masuk / Produksi Dapur / Rusak (modern-web-guidance: dialog) --}}
+    {{-- Native <dialog> Modal: Input Stok Masuk / Produksi Dapur / Rusak --}}
     <dialog
         id="adjust-stock-dialog"
         closedby="any"
@@ -248,11 +248,11 @@
                     id="adjust-jumlah"
                     type="number"
                     name="jumlah"
-                    step="0.001"
-                    min="0.001"
+                    step="1"
+                    min="1"
                     required
                     autofocus
-                    placeholder="Contoh: 2000"
+                    placeholder="Contoh: 20"
                     class="block w-full rounded-lg border-slate-300 text-sm tabular-nums focus:border-indigo-600 focus:ring-indigo-600"
                 >
             </div>
@@ -318,7 +318,16 @@ document.addEventListener('DOMContentLoaded', () => {
             satuanLabel.textContent = satuan;
             jenisSelect.value = kategori === 'tusukan' ? 'produksi_dapur' : 'masuk';
             jumlahInput.value = '';
-            jumlahInput.step = satuan === 'kg' ? '0.001' : '1';
+
+            if (satuan === 'kg') {
+                jumlahInput.min = '0.001';
+                jumlahInput.step = '0.001';
+                jumlahInput.placeholder = 'Contoh: 2.5';
+            } else {
+                jumlahInput.min = '1';
+                jumlahInput.step = '1';
+                jumlahInput.placeholder = satuan === 'tusuk' ? 'Contoh: 500' : 'Contoh: 20';
+            }
 
             const presets = satuan === 'tusuk'
                 ? [500, 1000, 2000]

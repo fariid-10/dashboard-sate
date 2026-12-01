@@ -73,7 +73,8 @@
                         <th scope="col" class="px-4 py-3 text-left border-b border-slate-200">Jenis Mutasi</th>
                         <th scope="col" class="px-4 py-3 text-right border-b border-slate-200">Jumlah</th>
                         <th scope="col" class="px-4 py-3 text-left border-b border-slate-200">Keterangan</th>
-                        <th scope="col" class="px-5 py-3 text-left border-b border-slate-200">Operator</th>
+                        <th scope="col" class="px-4 py-3 text-left border-b border-slate-200">Operator</th>
+                        <th scope="col" class="px-5 py-3 text-right border-b border-slate-200">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -87,6 +88,9 @@
                                 'rusak_basi' => ['Rusak / Basi', 'bg-rose-50 text-rose-700 border-rose-200'],
                             ];
                             [$badgeLabel, $badgeClass] = $badgeMap[$log->jenis_mutasi] ?? [$log->jenis_mutasi, 'bg-slate-100 text-slate-700 border-slate-200'];
+                            $formattedQty = $log->inventoryItem
+                                ? $log->inventoryItem->formattedStock((float) $log->jumlah)
+                                : number_format((float) $log->jumlah, 3, ',', '.');
                         @endphp
                         <tr class="hover:bg-slate-50/70">
                             <th scope="row" class="px-5 py-3.5 tabular-nums text-slate-700 whitespace-nowrap">
@@ -102,19 +106,33 @@
                                 </span>
                             </td>
                             <td data-label="Jumlah" class="px-4 py-3.5 text-right tabular-nums font-semibold {{ $isAddition ? 'text-emerald-600' : 'text-rose-600' }}">
-                                {{ $isAddition ? '+' : '-' }}{{ $log->inventoryItem ? $log->inventoryItem->formattedStock((float) $log->jumlah) : number_format((float) $log->jumlah, 3, ',', '.') }}
+                                {{ $isAddition ? '+' : '-' }}{{ $formattedQty }}
                                 <span class="text-xs font-normal text-slate-500">{{ $log->inventoryItem?->satuan }}</span>
                             </td>
                             <td data-label="Keterangan" class="px-4 py-3.5 text-slate-600">
                                 {{ $log->keterangan ?: '-' }}
                             </td>
-                            <td data-label="Operator" class="px-5 py-3.5 text-slate-500 text-xs">
+                            <td data-label="Operator" class="px-4 py-3.5 text-slate-500 text-xs">
                                 {{ $log->user?->name ?? 'Sistem' }}
+                            </td>
+                            <td data-label="Aksi" class="px-5 py-3.5 text-right whitespace-nowrap">
+                                @if ($log->jenis_mutasi !== 'keluar_penjualan')
+                                    <button
+                                        type="button"
+                                        data-confirm-delete-url="{{ route('stock-logs.destroy', $log) }}"
+                                        data-confirm-delete-message="Hapus catatan mutasi {{ $log->inventoryItem?->nama_item }} ({{ $isAddition ? '+' : '-' }}{{ $formattedQty }} {{ $log->inventoryItem?->satuan }})? Stok tersedia akan otomatis disesuaikan kembali."
+                                        class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium transition-colors"
+                                    >
+                                        Hapus
+                                    </button>
+                                @else
+                                    <span class="text-xs text-slate-400">Otomatis POS</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-10 text-center text-slate-500">
+                            <td colspan="7" class="px-5 py-10 text-center text-slate-500">
                                 Belum ada riwayat mutasi stok.
                             </td>
                         </tr>

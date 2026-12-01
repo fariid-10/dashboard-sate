@@ -18,6 +18,7 @@ Route::middleware('auth')->group(function () {
         ->name('inventory.adjust-stock');
     Route::resource('inventory', InventoryItemController::class)->except(['show']);
     Route::get('/stock-logs', [InventoryItemController::class, 'logs'])->name('stock-logs.index');
+    Route::delete('/stock-logs/{stockLog}', [InventoryItemController::class, 'destroyLog'])->name('stock-logs.destroy');
 
     // Produk & Resep Komposisi (BOM)
     Route::resource('products', ProductController::class)->except(['show']);

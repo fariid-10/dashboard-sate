@@ -223,4 +223,34 @@ class InventoryItemController extends Controller
 
         return view('inventory.logs', compact('logs', 'inventoryItems'));
     }
+
+    public function destroyLog(StockLog $stockLog): RedirectResponse
+    {
+        if ($stockLog->jenis_mutasi === 'keluar_penjualan') {
+            return redirect()->route('stock-logs.index')
+                ->with('error', 'Log keluar dari transaksi penjualan tidak dapat dihapus langsung.');
+        }
+
+        DB::transaction(function () use ($stockLog) {
+            $item = InventoryItem::lockForUpdate()->find($stockLog->inventory_item_id);
+
+            if ($item) {
+                $qty = (float) $stockLog->jumlah;
+                $current = (float) $item->stok_tersedia;
+
+                if (in_array($stockLog->jenis_mutasi, ['masuk', 'produksi_dapur'], true)) {
+                    $item->stok_tersedia = max(0, round($current - $qty, 3));
+                } elseif ($stockLog->jenis_mutasi === 'rusak_basi') {
+                    $item->stok_tersedia = round($current + $qty, 3);
+                }
+
+                $item->save();
+            }
+
+            $stockLog->delete();
+        });
+
+        return redirect()->route('stock-logs.index')
+            ->with('success', 'Catatan mutasi stok berhasil dihapus dan stok tersedia telah disesuaikan kembali.');
+    }
 }
